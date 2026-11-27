@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Payday Calculator: Biweekly, Weekly and Semi-Monthly Paydays With Federal Holidays</title>
+<meta name="description" content="Free open-source US payday calculator. List every payday for any year on a biweekly, weekly, semi-monthly or monthly schedule, moved for weekends and federal holidays.">
+<link rel="canonical" href="https://yaqoob92.github.io/us-payday-calculator/">
+<style>
+  :root { --navy:#0B2545; --green:#12825B; --amber:#B45309; --grey:#5B6676; --line:#E3E8EF; --bg:#F6F8FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#14213D; background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:28px 20px; }
+  header .in, main, footer .in { max-width:960px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:clamp(24px,4vw,34px); line-height:1.2; }
+  header p { margin:0; color:#C9D6E8; }
+  main { padding:24px 20px 40px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:20px; }
+  .form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; }
+  label { display:block; font-size:13px; font-weight:600; color:var(--grey); margin-bottom:4px; }
+  select, input { width:100%; padding:10px; border:1px solid #C8D1DC; border-radius:8px; font:inherit; background:#fff; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  button { border:0; border-radius:8px; padding:10px 16px; font:inherit; font-weight:600; cursor:pointer; background:var(--green); color:#fff; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid #C8D1DC; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .stat { background:var(--bg); border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:26px; color:var(--navy); }
+  .stat span { font-size:13px; color:var(--grey); }
+  .months { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; margin-top:14px; }
+  .m { border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
+  .m.extra { border-color:var(--green); background:#EAF6F0; }
+  .m b { display:block; color:var(--navy); }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { background:var(--navy); color:#fff; font-weight:600; }
+  td.moved { color:var(--amber); }
+  .wrap { overflow-x:auto; }
+  .note { font-size:14px; color:var(--grey); }
+  footer { border-top:1px solid var(--line); background:#fff; padding:22px 20px; font-size:14px; color:var(--grey); }
+  a { color:var(--green); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>US Payday Calculator</h1>
+  <p>Every payday for any year, moved for weekends and federal holidays. Free and open source.</p>
+</div></header>
+<main>
+  <section class="card" aria-label="Settings">
+    <div class="form">
+      <div><label for="year">Year</label><select id="year"></select></div>
+      <div><label for="freq">Pay schedule</label>
+        <select id="freq">
+          <option value="biweekly">Biweekly (every other week)</option>
+          <option value="weekly">Weekly</option>
+          <option value="semi">Semi-monthly (15th and last day)</option>
+          <option value="semi1">Semi-monthly (1st and 15th)</option>
+          <option value="monthly">Monthly (last day)</option>
+          <option value="opm">Federal (OPM) pay periods</option>
+        </select></div>
+      <div id="f-first"><label for="first">A recent payday</label><input id="first" type="date" value="2027-01-08"></div>
+      <div id="f-wd" hidden><label for="wd">Payday</label>
+        <select id="wd"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5" selected>Friday</option></select></div>
+      <div id="f-rule"><label for="rule">If payday is a holiday or weekend</label>
+        <select id="rule"><option value="before">Pay the business day before</option><option value="after">Pay the next business day</option></select></div>
+      <div id="f-cal"><label for="cal">Holiday calendar</label>
+        <select id="cal"><option value="federal">Federal (OPM)</option><option value="bank">Bank (Federal Reserve)</option></select></div>
+    </div>
+    <div class="row"><button id="go">Show paydays</button><button class="ghost" id="csv">Download CSV</button></div>
+  </section>
+
+  <section class="card" id="out" aria-live="polite"></section>
+
+  <section class="card">
+    <h2 style="margin-top:0">How the dates are calculated</h2>
+    <ul>
+      <li>Federal holidays follow 5 U.S.C. 6103. A holiday on Saturday is observed on Friday and a holiday on Sunday on Monday.</li>
+      <li>The bank calendar follows the Federal Reserve: banks stay open on the Friday before a Saturday holiday.</li>
+      <li>Biweekly paydays repeat every 14 days from the payday you enter, so a year has 26 or, in some years, 27 paydays.</li>
+      <li>Federal pay periods run Sunday to Saturday and follow the OPM leave year.</li>
+    </ul>
+    <p class="note">Your employer's payroll calendar is the final word. Printable calendars, PDFs and guides are on <a href="https://payratecheck.com/">PayRateCheck</a>.</p>
+  </section>
+</main>
+<footer><div class="in">
+  Made by <a href="https://payratecheck.com/">PayRateCheck</a> ·
+  <a href="https://github.com/yaqoob92/us-payday-calculator">Source on GitHub</a> (MIT license) ·
+  See the <a href="https://payratecheck.com/payroll-calendar-2027/">2027 payroll calendar</a>
+</div></footer>
+
+<script type="module">
+import * as P from "./src/payday.js";
+const $ = (id) => document.getElementById(id);
+const M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const fmt = (d) => d.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric", year:"numeric", timeZone:"UTC" });
+const now = new Date().getUTCFullYear();
+for (let y = now - 1; y <= now + 4; y++) $("year").add(new Option(y, y, false, y === 2027));
+let rows = [];
+
+function toggle() {
+  const f = $("freq").value;
+  $("f-first").hidden = f !== "biweekly";
+  $("f-wd").hidden = f !== "weekly";
+  $("f-rule").hidden = $("f-cal").hidden = f === "opm";
+}
+
+function run() {
+  const year = +$("year").value, f = $("freq").value;
+  const opts = { rule: $("rule").value, calendar: $("cal").value };
+  const out = $("out");
+  if (f === "opm") {
+    const pp = P.federalPayPeriods(year);
+    rows = [["Pay period","Begins","Ends","Holidays"], ...pp.map((p) => [p.number, P.iso(p.start), P.iso(p.end), p.holidays.map((h) => h.name).join("; ")])];
+    out.innerHTML = `<div class="stats"><div class="stat"><b>${pp.length}</b><span>pay periods in the ${year} leave year</span></div>
+      <div class="stat"><b>${fmt(pp[0].start).replace(/^\w+, /,"")}</b><span>leave year starts</span></div>
+      <div class="stat"><b>${fmt(pp.at(-1).end).replace(/^\w+, /,"")}</b><span>leave year ends</span></div></div>
+      <div class="wrap" style="margin-top:16px"><table><thead><tr><th>PP</th><th>Begins (Sun)</th><th>Ends (Sat)</th><th>Federal holidays</th></tr></thead><tbody>
+      ${pp.map((p) => `<tr><td>${p.number}</td><td>${fmt(p.start)}</td><td>${fmt(p.end)}</td><td>${p.holidays.map((h) => h.name).join(", ") || "–"}</td></tr>`).join("")}</tbody></table></div>`;
+    return;
+  }
+  let list;
+  if (f === "biweekly") list = P.biweekly(year, $("first").value || "2027-01-08", opts);
+  else if (f === "weekly") list = P.weekly(year, +$("wd").value, opts);
+  else if (f === "semi") list = P.semiMonthly(year, [15, "last"], opts);
+  else if (f === "semi1") list = P.semiMonthly(year, [1, 15], opts);
+  else list = P.monthly(year, "last", opts);
+  const per = P.perMonth(list);
+  const usual = f === "biweekly" ? 2 : f === "weekly" ? 4 : undefined;
+  const extra = usual ? P.extraPaycheckMonths(list, usual) : [];
+  const moved = list.filter((p) => p.moved);
+  rows = [["Payday","Scheduled","Moved because"], ...list.map((p) => [P.iso(p.date), P.iso(p.nominal), p.reason || ""])];
+  out.innerHTML = `<div class="stats">
+      <div class="stat"><b>${list.length}</b><span>paydays in ${year}</span></div>
+      <div class="stat"><b>${extra.length}</b><span>${usual ? `months with ${usual + 1}+ paychecks` : "extra-paycheck months"}</span></div>
+      <div class="stat"><b>${moved.length}</b><span>paydays moved for a weekend or holiday</span></div></div>
+    <div class="months">${M.map((m, i) => `<div class="m ${extra.includes(i + 1) ? "extra" : ""}"><b>${m}</b>${per[i + 1]} payday${per[i + 1] === 1 ? "" : "s"}</div>`).join("")}</div>
+    <div class="wrap" style="margin-top:16px"><table><thead><tr><th>#</th><th>Payday</th><th>Note</th></tr></thead><tbody>
+    ${list.map((p, i) => `<tr><td>${i + 1}</td><td>${fmt(p.date)}</td><td class="${p.moved ? "moved" : ""}">${p.moved ? `Moved from ${fmt(p.nominal)} (${p.reason})` : ""}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+$("freq").addEventListener("change", () => { toggle(); run(); });
+["year","first","wd","rule","cal"].forEach((id) => $(id).addEventListener("change", run));
+$("go").addEventListener("click", run);
+$("csv").addEventListener("click", () => {
+  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `paydays-${$("year").value}-${$("freq").value}.csv`;
+  a.click();
+});
+toggle(); run();
+</script>
+</body>
+</html>
